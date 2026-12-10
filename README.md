@@ -2,8 +2,8 @@
 <img align="right" width="400" height="511" src="https://github.com/user-attachments/assets/de92c5a7-cfb6-4f85-9a46-455bfc080580">
 <h4>Display your now playing/top albums and control your music</h4>
 <ul>
-  <li>Connects to your Last.fm account to display your now playing, no matter which device you're on</li>
-  <li>Fetches album art from Spotify if it can't be found on Last.fm</li>
+  <li>Connects to your Last.fm or ListenBrainz account to display your now playing, no matter which device you're on</li>
+  <li>Fetches album art from Spotify if it can't be found on Last.fm or Cover Art Archive</li>
   <li>Displays your top listened albums in the last month when nothing is playing</li>
   <li>Uses a Raspberry Pi Zero and a <a href="https://shop.pimoroni.com/products/display-hat-mini">Pimoroni Display HAT Mini</a></li>
   <li>Optionally, if your music is playing on a Chromecast-enabled device, control your music with the built-in <br>buttons</li>
@@ -16,8 +16,13 @@
 Assuming you have your Pi set up with Python and your Display HAT Mini installed, clone the repository and:
 1. Install dependencies `pip install -r requirements.txt`
 2. Create a `.env` file in the root of the repository and add the following environment variables:
-   - `LASTFM_USERNAME` - your Last.fm username
-   - `LASTFM_API_KEY` - create a Last.fm app [here](https://www.last.fm/api/accounts)
+   - (optional) `PROVIDER` - which service to use: `lastfm` (default) or `listenbrainz`
+   - If using `lastfm`:
+     - `LASTFM_USERNAME` - your Last.fm username
+     - `LASTFM_API_KEY` - create a Last.fm app [here](https://www.last.fm/api/accounts)
+   - If using `listenbrainz`:
+     - `LISTENBRAINZ_USERNAME` - your ListenBrainz username
+     - (optional) `LISTENBRAINZ_TOKEN` - your ListenBrainz user token from [your profile settings](https://listenbrainz.org/settings/)
    - `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` - create a Spotify app [here](https://developer.spotify.com/dashboard)
    - (optional) `CHROMECAST_NAME` - if you'd like to control a Chromecast-enabled device with the built-in buttons, set this to the device's name.
    - (optional) `SENTRY_DSN` - if you'd like to know when errors occur, create a Sentry project [here](https://sentry.io/projects/new/) (select Python)

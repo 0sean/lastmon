@@ -7,11 +7,15 @@ import ST7789
 
 from button_thread import button_thread
 from display_thread import display_thread
+from providers import create_provider
 
 load_dotenv()
 
-username = os.getenv("LASTFM_USERNAME")
-api_key = os.getenv("LASTFM_API_KEY")
+provider_name = os.getenv("PROVIDER", "lastfm")
+lastfm_username = os.getenv("LASTFM_USERNAME")
+lastfm_api_key = os.getenv("LASTFM_API_KEY")
+listenbrainz_username = os.getenv("LISTENBRAINZ_USERNAME")
+listenbrainz_token = os.getenv("LISTENBRAINZ_TOKEN")
 spotify_client_id = os.getenv("SPOTIFY_CLIENT_ID")
 spotify_client_secret = os.getenv("SPOTIFY_CLIENT_SECRET")
 chromecast_name = os.getenv("CHROMECAST_NAME")
@@ -40,6 +44,14 @@ disp = ST7789.ST7789(
 disp.begin()
 
 if __name__ == "__main__":
+    provider = create_provider(
+        provider_name,
+        lastfm_username=lastfm_username,
+        lastfm_api_key=lastfm_api_key,
+        listenbrainz_username=listenbrainz_username,
+        listenbrainz_token=listenbrainz_token,
+    )
+
     print("Starting threads")
     display_lock = threading.Lock()
     stop_event = threading.Event()
@@ -48,8 +60,7 @@ if __name__ == "__main__":
         target=display_thread,
         args=(
             disp,
-            api_key,
-            username,
+            provider,
             spotify_client_id,
             spotify_client_secret,
             sentry_enabled,

@@ -5,7 +5,6 @@ import threading
 import time
 
 from PIL import Image
-import pylast
 import requests
 import sentry_sdk
 
@@ -67,18 +66,15 @@ def _cache_set(cache, key, value):
     cache[key] = value
 
 
-def get_track_image(track, artist, title, spotify, url_cache):
-    cache_key = ("track", artist, title)
+def get_track_image(provider, track, spotify, url_cache):
+    cache_key = ("track", track.artist, track.title)
     if cache_key in url_cache:
         return url_cache[cache_key]
 
-    image_url = None
-    album = track.get_album()
-    if album is not None:
-        image_url = album.get_cover_image(pylast.SIZE_EXTRA_LARGE)
+    image_url = provider.get_track_image_url(track)
 
-    if image_url is None:
-        items = spotify.search("track", f"artist:{artist} track:{title}")
+    if image_url is None and spotify is not None:
+        items = spotify.search("track", f"artist:{track.artist} track:{track.title}")
         if items and items[0]["album"]["images"]:
             image_url = items[0]["album"]["images"][0]["url"]
 
@@ -94,19 +90,19 @@ def _fetch_tile(session, index, image_url):
     return index, tile
 
 
-def generate_collage(network, username, spotify, session, url_cache):
-    albums = network.get_user(username).get_top_albums(pylast.PERIOD_1MONTH, 9)
+def generate_collage(provider, spotify, session, url_cache):
+    albums = provider.get_top_albums(9)
     tasks = []
     for i, album in enumerate(albums):
-        artist_name = album.item.get_artist().get_name()
-        album_title = album.item.get_title()
+        artist_name = album.artist
+        album_title = album.title
         cache_key = ("album", artist_name, album_title)
 
         if cache_key in url_cache:
             image_url = url_cache[cache_key]
         else:
-            image_url = album.item.get_cover_image(pylast.SIZE_EXTRA_LARGE)
-            if image_url is None:
+            image_url = provider.get_album_image_url(album)
+            if image_url is None and spotify is not None:
                 items = spotify.search(
                     "album", f"artist:{artist_name} album:{album_title}"
                 )
@@ -139,17 +135,19 @@ def generate_collage(network, username, spotify, session, url_cache):
 
 def display_thread(
     disp,
-    api_key,
-    username,
+    provider,
     spotify_client_id,
     spotify_client_secret,
     sentry_enabled,
     display_lock,
     stop_event,
 ):
-    network = pylast.LastFMNetwork(api_key=api_key)
     session = requests.Session()
-    spotify = SpotifyClient(session, spotify_client_id, spotify_client_secret)
+    spotify = (
+        SpotifyClient(session, spotify_client_id, spotify_client_secret)
+        if spotify_client_id and spotify_client_secret
+        else None
+    )
     url_cache = {}
 
     current_state = None
@@ -207,10 +205,10 @@ def display_thread(
     try:
         while not stop_event.is_set():
             try:
-                track = network.get_user(username).get_now_playing()
+                track = provider.get_now_playing()
                 if track is not None:
-                    artist = track.get_artist().get_name()
-                    title = track.get_title()
+                    artist = track.artist
+                    title = track.title
                     track_state = ("track", artist, title)
 
                     if track_state != current_state:
@@ -220,7 +218,7 @@ def display_thread(
                                 "track_title": title,
                             })
                         print(artist, "-", title)
-                        image_url = get_track_image(track, artist, title, spotify, url_cache)
+                        image_url = get_track_image(provider, track, spotify, url_cache)
                         display_image(image_url)
                         current_state = track_state
                 else:
@@ -239,7 +237,7 @@ def display_thread(
                             print("No track playing")
                         if collage_stale:
                             cached_collage = generate_collage(
-                                network, username, spotify, session, url_cache
+                                provider, spotify, session, url_cache
                             )
                             cached_collage_time = now
                         stop_active_gif()
@@ -253,4 +251,5 @@ def display_thread(
             stop_event.wait(POLL_INTERVAL_SECONDS)
     finally:
         stop_active_gif()
+        provider.close()
         session.close()
