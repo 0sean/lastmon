@@ -22,8 +22,8 @@ Assuming you have your Pi set up with Python and your Display HAT Mini installed
      - `LASTFM_API_KEY` - create a Last.fm app [here](https://www.last.fm/api/accounts)
    - If using `listenbrainz`:
      - `LISTENBRAINZ_USERNAME` - your ListenBrainz username
-     - (optional) `LISTENBRAINZ_TOKEN` - your ListenBrainz user token from [your profile settings](https://listenbrainz.org/settings/)
-   - `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` - create a Spotify app [here](https://developer.spotify.com/dashboard)
+     - (optional) `LISTENBRAINZ_TOKEN` - your ListenBrainz user token from [your profile settings](https://listenbrainz.org/settings/) (recommended for faster metadata/artwork lookups)
+   - (optional) `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` - fallback album art lookup via a Spotify app [here](https://developer.spotify.com/dashboard)
    - (optional) `CHROMECAST_NAME` - if you'd like to control a Chromecast-enabled device with the built-in buttons, set this to the device's name.
    - (optional) `SENTRY_DSN` - if you'd like to know when errors occur, create a Sentry project [here](https://sentry.io/projects/new/) (select Python)
 

@@ -78,7 +78,8 @@ def get_track_image(provider, track, spotify, url_cache):
         if items and items[0]["album"]["images"]:
             image_url = items[0]["album"]["images"][0]["url"]
 
-    _cache_set(url_cache, cache_key, image_url)
+    if image_url is not None:
+        _cache_set(url_cache, cache_key, image_url)
     return image_url
 
 
@@ -109,7 +110,8 @@ def generate_collage(provider, spotify, session, url_cache):
                 if items and items[0]["images"]:
                     images = items[0]["images"]
                     image_url = images[1]["url"] if len(images) > 1 else images[0]["url"]
-            _cache_set(url_cache, cache_key, image_url)
+            if image_url is not None:
+                _cache_set(url_cache, cache_key, image_url)
 
         if image_url is not None:
             tasks.append((i, image_url))
@@ -143,6 +145,7 @@ def display_thread(
     stop_event,
 ):
     session = requests.Session()
+    session.headers["User-Agent"] = "lastmon/1.0 (https://github.com/0sean/lastmon)"
     spotify = (
         SpotifyClient(session, spotify_client_id, spotify_client_secret)
         if spotify_client_id and spotify_client_secret
@@ -219,7 +222,10 @@ def display_thread(
                             })
                         print(artist, "-", title)
                         image_url = get_track_image(provider, track, spotify, url_cache)
-                        display_image(image_url)
+                        if image_url is None:
+                            print(f"No artwork found for {artist} - {title}")
+                        else:
+                            display_image(image_url)
                         current_state = track_state
                 else:
                     now = time.monotonic()
